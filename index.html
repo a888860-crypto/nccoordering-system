@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NCCU Ordering System</title>
+<title>政大點餐系統 NCCU Ordering System</title>
 <style>
   :root {
     --nccu-blue: #003D79;
@@ -19,23 +19,26 @@
     font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
     background: var(--nccu-blue-light);
     color: var(--text);
-    padding-bottom: 110px;
+    padding-bottom: 120px;
   }
+  /* 英文並列文字 */
+  .en { font-size: .82em; font-weight: 400; opacity: .8; margin-left: 5px; }
+  .en-block { display: block; font-size: .82em; font-weight: 400; opacity: .8; margin-top: 2px; }
+
   header {
     background: var(--nccu-blue); color: #fff;
     padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;
   }
   header h1 { margin: 0; font-size: 19px; letter-spacing: .5px; }
   .layout {
-    max-width: 980px; margin: 0 auto; padding: 20px 16px;
-    display: grid; grid-template-columns: 1fr 260px; gap: 24px; align-items: start;
+    max-width: 1000px; margin: 0 auto; padding: 20px 16px;
+    display: grid; grid-template-columns: 1fr 270px; gap: 24px; align-items: start;
   }
   @media (max-width: 760px) {
     .layout { grid-template-columns: 1fr; }
     aside { order: -1; }
   }
 
-  /* 模擬下單時間 */
   .time-setting {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     background: #fff; border: 1px solid var(--line); border-radius: 12px;
@@ -44,8 +47,7 @@
   .time-setting input { font-size: 16px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; }
   .note { font-size: 12px; color: var(--muted); }
 
-  /* 餐廳卡片 */
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
   .card {
     background: #fff; border: 1.5px solid var(--nccu-blue); border-radius: 16px;
     padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; position: relative;
@@ -57,11 +59,13 @@
   }
   .section-title { font-size: 14px; font-weight: 700; color: var(--nccu-blue); margin-bottom: 4px; }
   .popular { margin: 0; padding-left: 18px; font-size: 14px; }
-  .popular li { margin: 2px 0; }
+  .popular li { margin: 4px 0; }
+  .price { color: var(--muted); margin-left: 6px; }
   .promo {
     background: var(--nccu-blue-light); border-radius: 8px; padding: 8px 10px; font-size: 14px;
   }
-  .stars { display: flex; align-items: center; gap: 2px; font-size: 14px; color: var(--muted); }
+  .stars { display: flex; align-items: center; gap: 2px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+  .stars .label { margin-right: 4px; }
   .stars button {
     background: none; border: none; cursor: pointer; font-size: 20px; padding: 0 1px;
     color: #B8C6DA; line-height: 1;
@@ -80,7 +84,6 @@
     background: #fff; color: var(--nccu-blue); cursor: pointer;
   }
 
-  /* 使用者區塊 */
   aside { position: sticky; top: 16px; }
   .profile {
     background: #fff; border: 1px solid var(--line); border-radius: 16px;
@@ -97,30 +100,29 @@
     font-size: 15px; padding: 8px 10px; border-radius: 8px; cursor: pointer; color: var(--text);
   }
   .menu button:hover, .menu button.active { background: #fff; }
-  .menu svg { width: 20px; height: 20px; fill: var(--nccu-blue); }
+  .menu svg { width: 20px; height: 20px; fill: var(--nccu-blue); flex: none; }
   .panel { text-align: left; margin-top: 10px; font-size: 14px; }
   .panel ul { margin: 0; padding-left: 18px; }
   .panel li { margin: 6px 0; }
   .empty { color: var(--muted); font-size: 13px; }
 
-  /* 底部取餐列 */
   #pickup-bar {
     position: fixed; left: 0; right: 0; bottom: 0;
     background: var(--nccu-blue); color: #fff; text-align: center;
-    padding: 20px 16px; font-size: 18px; display: none;
+    padding: 18px 16px; font-size: 18px; display: none;
     border-radius: 18px 18px 0 0; box-shadow: 0 -4px 16px rgba(0,0,0,.15);
   }
   #pickup-bar .big { font-size: 24px; font-weight: 700; }
-  #pickup-bar .sub { font-size: 13px; opacity: .85; margin-top: 4px; }
+  #pickup-bar .big-en { font-size: 17px; margin-top: 2px; }
+  #pickup-bar .sub { font-size: 13px; opacity: .85; margin-top: 6px; }
 
-  /* 對話框 */
   .overlay {
     position: fixed; inset: 0; background: rgba(0, 20, 50, .45);
     display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10;
   }
   .overlay.open { display: flex; }
   .dialog {
-    background: #fff; border-radius: 16px; padding: 22px; width: 100%; max-width: 400px;
+    background: #fff; border-radius: 16px; padding: 22px; width: 100%; max-width: 420px;
     max-height: 90vh; overflow: auto;
   }
   .dialog h3 { margin: 0 0 14px; color: var(--nccu-blue); }
@@ -139,15 +141,15 @@
 <body>
 
 <header>
-  <h1>NCCU Ordering System</h1>
+  <h1>政大點餐系統<span class="en">NCCU Ordering System</span></h1>
 </header>
 
 <div class="layout">
   <main>
     <label class="time-setting">
-      模擬下單時間
+      <span>模擬下單時間<span class="en">Simulated order time</span></span>
       <input type="time" id="order-time" value="12:00">
-      <span class="note">熱門餐點與每月優惠為示意資料，非店家實際菜單</span>
+      <span class="note">熱門餐點與每月優惠為示意資料，非店家實際菜單<span class="en-block">Popular items and deals are sample data, not the restaurants' real menus</span></span>
     </label>
     <div class="cards" id="cards"></div>
   </main>
@@ -164,11 +166,11 @@
       <div class="menu">
         <button id="liked-btn" type="button">
           <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.6 4.5c2.1 0 3.6 1.1 4.4 2.4h2c.8-1.3 2.3-2.4 4.4-2.4 3.7 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>
-          liked
+          <span>收藏<span class="en">Liked</span></span>
         </button>
         <button id="history-btn" type="button">
           <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.9 3.9L8.8 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.25 2.52.77-1.28-3.52-2.09V8H12z"/></svg>
-          history
+          <span>訂單紀錄<span class="en">History</span></span>
         </button>
       </div>
       <div class="panel" id="panel"></div>
@@ -181,13 +183,13 @@
 <!-- 登入對話框 -->
 <div class="overlay" id="login-overlay">
   <div class="dialog" role="dialog" aria-labelledby="login-title">
-    <h3 id="login-title">登入</h3>
-    <input type="text" id="login-name" placeholder="輸入你的名字" maxlength="20">
-    <div class="note" style="margin-top:6px">模擬登入，不需要密碼；資料只存在這台電腦的瀏覽器。</div>
+    <h3 id="login-title">登入<span class="en">Log in</span></h3>
+    <input type="text" id="login-name" placeholder="輸入你的名字 Enter your name" maxlength="20">
+    <div class="note" style="margin-top:6px">模擬登入，不需要密碼；資料只存在這台電腦的瀏覽器。<span class="en-block">Simulated login, no password. Data is saved only in this browser.</span></div>
     <div class="error" id="login-error"></div>
     <div class="row">
-      <button class="secondary" type="button" data-close="login-overlay">取消</button>
-      <button class="primary" type="button" id="login-submit">登入</button>
+      <button class="secondary" type="button" data-close="login-overlay">取消 Cancel</button>
+      <button class="primary" type="button" id="login-submit">登入 Log in</button>
     </div>
   </div>
 </div>
@@ -196,16 +198,16 @@
 <div class="overlay" id="order-overlay">
   <div class="dialog" role="dialog" aria-labelledby="order-title">
     <h3 id="order-title"></h3>
-    <div class="section-title">選擇餐點</div>
+    <div class="section-title">選擇餐點<span class="en">Choose an item</span></div>
     <div id="order-items"></div>
-    <div class="section-title" style="margin-top:12px">付款方式（模擬，不會真的扣款）</div>
+    <div class="section-title" style="margin-top:12px">付款方式（模擬，不會真的扣款）<span class="en-block">Payment method (simulated, no real charge)</span></div>
     <div id="order-pay"></div>
     <div class="total" id="order-total"></div>
     <div class="note" id="order-summary"></div>
     <div class="error" id="order-error"></div>
     <div class="row">
-      <button class="secondary" type="button" data-close="order-overlay">取消</button>
-      <button class="primary" type="button" id="order-submit">確認付款並下單</button>
+      <button class="secondary" type="button" data-close="order-overlay">取消 Cancel</button>
+      <button class="primary" type="button" id="order-submit">確認付款並下單 Confirm &amp; pay</button>
     </div>
   </div>
 </div>
@@ -223,23 +225,49 @@
 /* ===== 示意資料：熱門餐點與每月優惠（依使用者指示生成） ===== */
 const EXTRA = {
   "樂波": {
-    popular: [ { name: "招牌雞腿便當", price: 110 }, { name: "椒麻雞飯", price: 100 }, { name: "滷排骨便當", price: 95 } ],
-    promo: "12 月：出示政大學生證，便當折 10 元"
+    popular: [
+      { name: "招牌雞腿便當", en: "Signature Chicken Leg Bento", price: 110 },
+      { name: "椒麻雞飯", en: "Sichuan-Pepper Chicken Rice", price: 100 },
+      { name: "滷排骨便當", en: "Braised Pork Chop Bento", price: 95 }
+    ],
+    promo: "12 月：出示政大學生證，便當折 10 元",
+    promoEn: "December: NT$10 off any bento with an NCCU student ID"
   },
   "萬碗": {
-    popular: [ { name: "紅燒牛肉麵", price: 150 }, { name: "番茄蛋麵", price: 100 }, { name: "麻醬乾麵", price: 70 } ],
-    promo: "12 月：任一碗麵加點小菜，小菜半價"
+    popular: [
+      { name: "紅燒牛肉麵", en: "Braised Beef Noodle Soup", price: 150 },
+      { name: "番茄蛋麵", en: "Tomato & Egg Noodles", price: 100 },
+      { name: "麻醬乾麵", en: "Sesame Paste Noodles", price: 70 }
+    ],
+    promo: "12 月：任一碗麵加點小菜，小菜半價",
+    promoEn: "December: half-price side dish with any noodle bowl"
   },
   "真妹麵店": {
-    popular: [ { name: "餛飩湯麵", price: 75 }, { name: "炸醬麵", price: 70 }, { name: "酸辣湯餃", price: 80 } ],
-    promo: "12 月：平日 14:00–16:00 點麵送一份燙青菜"
+    popular: [
+      { name: "餛飩湯麵", en: "Wonton Noodle Soup", price: 75 },
+      { name: "炸醬麵", en: "Zhajiang Noodles", price: 70 },
+      { name: "酸辣湯餃", en: "Hot & Sour Dumpling Soup", price: 80 }
+    ],
+    promo: "12 月：平日 14:00–16:00 點麵送一份燙青菜",
+    promoEn: "December: free blanched greens with noodles, weekdays 14:00–16:00"
   },
   "麥味登": {
-    popular: [ { name: "火腿蛋吐司", price: 45 }, { name: "薯餅蛋餅", price: 50 }, { name: "大杯奶茶", price: 35 } ],
-    promo: "12 月：任一餐點加購大杯奶茶 25 元"
+    popular: [
+      { name: "火腿蛋吐司", en: "Ham & Egg Toast", price: 45 },
+      { name: "薯餅蛋餅", en: "Hash Brown Egg Crepe", price: 50 },
+      { name: "大杯奶茶", en: "Large Milk Tea", price: 35 }
+    ],
+    promo: "12 月：任一餐點加購大杯奶茶 25 元",
+    promoEn: "December: add a large milk tea for NT$25 with any item"
   }
 };
-const PAY_METHODS = ["取餐時付現金", "悠遊卡", "LINE Pay", "街口支付"];
+const PAY_METHODS = [
+  { zh: "取餐時付現金", en: "Cash at pickup" },
+  { zh: "悠遊卡", en: "EasyCard" },
+  { zh: "LINE Pay", en: "" },
+  { zh: "街口支付", en: "JKOPAY" }
+];
+const payLabel = p => p.en ? p.zh + " " + p.en : p.zh;
 
 /* ===== 工具函式 ===== */
 function parseCSV(text) {
@@ -259,6 +287,13 @@ function el(tag, props = {}, ...children) {
   Object.assign(node, props);
   children.forEach(c => node.append(c));
   return node;
+}
+// 中英並列：中文在前，英文較小字跟在後面（block=true 時英文換行）
+function bi(zh, en, block = false) {
+  const frag = document.createDocumentFragment();
+  frag.append(zh);
+  if (en) frag.append(el("span", { className: block ? "en-block" : "en", textContent: en }));
+  return frag;
 }
 
 /* ===== 帳號資料（存在瀏覽器 localStorage，無伺服器） ===== */
@@ -282,7 +317,7 @@ const restaurants = parseCSV(document.getElementById("sample-data").textContent)
 const cardsBox = document.getElementById("cards");
 const orderTimeInput = document.getElementById("order-time");
 const bar = document.getElementById("pickup-bar");
-let openPanel = null; // "liked" | "history" | null
+let openPanel = null;
 
 function requireLogin() {
   if (me()) return true;
@@ -294,14 +329,14 @@ function renderCards() {
   cardsBox.textContent = "";
   const user = me();
   restaurants.forEach(r => {
-    const extra = EXTRA[r.name] || { popular: [], promo: "" };
+    const extra = EXTRA[r.name] || { popular: [], promo: "", promoEn: "" };
     const liked = !!(user && user.liked.includes(r.name));
     const rating = user ? (user.ratings[r.name] || 0) : 0;
 
     const likeBtn = el("button", {
       className: "like-btn", type: "button",
       textContent: liked ? "♥" : "♡",
-      title: liked ? "取消收藏" : "收藏",
+      title: liked ? "取消收藏 Unlike" : "收藏 Like",
       onclick: () => {
         if (!requireLogin()) return;
         const u = me();
@@ -309,12 +344,15 @@ function renderCards() {
         save(); renderAll();
       }
     });
-    likeBtn.setAttribute("aria-label", (liked ? "取消收藏 " : "收藏 ") + r.name);
+    likeBtn.setAttribute("aria-label", (liked ? "取消收藏 Unlike " : "收藏 Like ") + r.name);
 
     const popularList = el("ul", { className: "popular" },
-      ...extra.popular.map(p => el("li", { textContent: p.name + "　$" + p.price })));
+      ...extra.popular.map(p => el("li", {},
+        p.name, el("span", { className: "price", textContent: "$" + p.price }),
+        el("span", { className: "en-block", textContent: p.en }))));
 
-    const stars = el("div", { className: "stars" }, el("span", { textContent: "我的評分 " }));
+    const stars = el("div", { className: "stars" },
+      el("span", { className: "label" }, bi("我的評分", "My rating")));
     for (let i = 1; i <= 5; i++) {
       const s = el("button", {
         type: "button", textContent: "★", className: i <= rating ? "on" : "",
@@ -323,20 +361,25 @@ function renderCards() {
           me().ratings[r.name] = i; save(); renderAll();
         }
       });
-      s.setAttribute("aria-label", r.name + " 評 " + i + " 顆星");
+      s.setAttribute("aria-label", r.name + " " + i + " 顆星 / " + i + " star" + (i > 1 ? "s" : ""));
       stars.append(s);
     }
 
     const card = el("article", { className: "card" },
       likeBtn,
       el("h2", { textContent: r.name }),
-      el("div", {}, el("div", { className: "section-title", textContent: "最多人點：" }), popularList),
-      el("div", {}, el("div", { className: "section-title", textContent: "本月優惠" }),
-        el("div", { className: "promo", textContent: extra.promo || "本月無優惠" })),
+      el("div", {},
+        el("div", { className: "section-title" }, bi("最多人點", "Most popular")),
+        popularList),
+      el("div", {},
+        el("div", { className: "section-title" }, bi("本月優惠", "This month's deal")),
+        el("div", { className: "promo" },
+          extra.promo ? bi(extra.promo, extra.promoEn, true) : bi("本月無優惠", "No deal this month", true))),
       stars,
       el("div", { className: "card-footer" },
-        el("span", { className: "prep", textContent: "預估出餐時間：約 " + r.prepMinutes + " 分鐘" }),
-        el("button", { className: "primary", type: "button", textContent: "點餐", onclick: () => openOrder(r) })
+        el("span", { className: "prep" },
+          bi("預估出餐時間：約 " + r.prepMinutes + " 分鐘", "Est. prep time: about " + r.prepMinutes + " min", true)),
+        el("button", { className: "primary", type: "button", textContent: "點餐 Order", onclick: () => openOrder(r) })
       )
     );
     cardsBox.append(card);
@@ -348,13 +391,14 @@ function renderProfile() {
   const hello = document.getElementById("hello");
   const action = document.getElementById("auth-action");
   action.textContent = "";
+  hello.textContent = "";
   if (user) {
-    hello.textContent = "HI, " + store.currentUser;
-    action.append(el("button", { className: "secondary", type: "button", textContent: "登出",
+    hello.append("HI, " + store.currentUser);
+    action.append(el("button", { className: "secondary", type: "button", textContent: "登出 Log out",
       onclick: () => { store.currentUser = null; openPanel = null; save(); renderAll(); } }));
   } else {
-    hello.textContent = "尚未登入";
-    action.append(el("button", { className: "primary", type: "button", textContent: "登入", onclick: openLogin }));
+    hello.append(bi("尚未登入", "Not logged in", true));
+    action.append(el("button", { className: "primary", type: "button", textContent: "登入 Log in", onclick: openLogin }));
   }
 
   document.getElementById("liked-btn").classList.toggle("active", openPanel === "liked");
@@ -363,18 +407,25 @@ function renderProfile() {
   const panel = document.getElementById("panel");
   panel.textContent = "";
   if (!openPanel) return;
-  if (!user) { panel.append(el("div", { className: "empty", textContent: "登入後才能查看。" })); return; }
+  if (!user) {
+    panel.append(el("div", { className: "empty" }, bi("登入後才能查看。", "Log in to view.", true)));
+    return;
+  }
 
   if (openPanel === "liked") {
     panel.append(user.liked.length
       ? el("ul", {}, ...user.liked.map(n => el("li", { textContent: n })))
-      : el("div", { className: "empty", textContent: "還沒有收藏的餐廳，按卡片右上角的 ♡ 收藏。" }));
+      : el("div", { className: "empty" },
+          bi("還沒有收藏的餐廳，按卡片右上角的 ♡ 收藏。", "No liked restaurants yet. Tap ♡ on a card to like it.", true)));
   } else {
     panel.append(user.history.length
-      ? el("ul", {}, ...user.history.slice().reverse().map(h => el("li", {
-          textContent: h.restaurant + "｜" + h.item + " $" + h.price + "｜" + h.orderTime + " 下單，" + h.pickup + " 取餐（" + h.pay + "）"
-        })))
-      : el("div", { className: "empty", textContent: "還沒有訂單紀錄。" }));
+      ? el("ul", {}, ...user.history.slice().reverse().map(h => el("li", {},
+          h.restaurant + "｜" + h.item + " $" + h.price,
+          el("span", { className: "en-block", textContent: h.itemEn || "" }),
+          el("span", { className: "en-block",
+            textContent: h.orderTime + " 下單 ordered → " + h.pickup + " 取餐 pickup（" + h.pay + "）" })
+        )))
+      : el("div", { className: "empty" }, bi("還沒有訂單紀錄。", "No orders yet.", true)));
   }
 }
 
@@ -396,7 +447,7 @@ function openLogin() {
 }
 document.getElementById("login-submit").onclick = () => {
   const name = document.getElementById("login-name").value.trim();
-  if (!name) { document.getElementById("login-error").textContent = "請輸入名字。"; return; }
+  if (!name) { document.getElementById("login-error").textContent = "請輸入名字。Please enter your name."; return; }
   store.currentUser = name; me(); save();
   closeOverlay("login-overlay"); renderAll();
 };
@@ -408,7 +459,9 @@ let currentOrder = null;
 function openOrder(r) {
   const extra = EXTRA[r.name] || { popular: [] };
   currentOrder = r;
-  document.getElementById("order-title").textContent = r.name + " 點餐";
+  const title = document.getElementById("order-title");
+  title.textContent = "";
+  title.append(bi(r.name + " 點餐", "Order"));
   document.getElementById("order-error").textContent = "";
 
   const items = document.getElementById("order-items");
@@ -416,14 +469,16 @@ function openOrder(r) {
   extra.popular.forEach((p, i) => {
     const input = el("input", { type: "radio", name: "order-item", value: String(i), checked: i === 0 });
     input.onchange = updateOrderSummary;
-    items.append(el("label", { className: "opt" }, input, p.name + "　$" + p.price));
+    items.append(el("label", { className: "opt" }, input,
+      el("span", {}, p.name + "　$" + p.price, el("span", { className: "en-block", textContent: p.en }))));
   });
 
   const pay = document.getElementById("order-pay");
   pay.textContent = "";
   PAY_METHODS.forEach((m, i) => {
     pay.append(el("label", { className: "opt" },
-      el("input", { type: "radio", name: "order-pay", value: m, checked: i === 0 }), m));
+      el("input", { type: "radio", name: "order-pay", value: String(i), checked: i === 0 }),
+      el("span", {}, bi(m.zh, m.en))));
   });
 
   updateOrderSummary();
@@ -435,30 +490,38 @@ function updateOrderSummary() {
   const idx = Number((document.querySelector("input[name=order-item]:checked") || {}).value || 0);
   const item = extra.popular[idx];
   const orderTime = orderTimeInput.value || "12:00";
-  document.getElementById("order-total").textContent = "金額：$" + item.price;
-  document.getElementById("order-summary").textContent =
-    orderTime + " 下單，預估 " + addMinutes(orderTime, r.prepMinutes) + " 可取餐";
+  const pickup = addMinutes(orderTime, r.prepMinutes);
+  document.getElementById("order-total").textContent = "金額 Total：$" + item.price;
+  const summary = document.getElementById("order-summary");
+  summary.textContent = "";
+  summary.append(bi(orderTime + " 下單，預估 " + pickup + " 可取餐",
+    "Ordered at " + orderTime + ", ready for pickup around " + pickup, true));
 }
 document.getElementById("order-submit").onclick = () => {
   const r = currentOrder;
   const extra = EXTRA[r.name];
   const itemInput = document.querySelector("input[name=order-item]:checked");
   const payInput = document.querySelector("input[name=order-pay]:checked");
-  if (!itemInput || !payInput) { document.getElementById("order-error").textContent = "請選擇餐點和付款方式。"; return; }
+  if (!itemInput || !payInput) {
+    document.getElementById("order-error").textContent = "請選擇餐點和付款方式。Please choose an item and a payment method.";
+    return;
+  }
   const item = extra.popular[Number(itemInput.value)];
+  const payText = payLabel(PAY_METHODS[Number(payInput.value)]);
   const orderTime = orderTimeInput.value || "12:00";
   const pickup = addMinutes(orderTime, r.prepMinutes);
 
   const user = me();
   if (user) {
-    user.history.push({ restaurant: r.name, item: item.name, price: item.price, pay: payInput.value, orderTime, pickup });
+    user.history.push({ restaurant: r.name, item: item.name, itemEn: item.en, price: item.price, pay: payText, orderTime, pickup });
     save();
   }
 
   bar.textContent = "";
   bar.append(
     el("div", { className: "big", textContent: "預估取餐時間 " + pickup + "（再 " + r.prepMinutes + " 分鐘）" }),
-    el("div", { className: "sub", textContent: r.name + "｜" + item.name + " $" + item.price + "｜" + payInput.value + "｜" + orderTime + " 下單" })
+    el("div", { className: "big-en", textContent: "Estimated pickup time " + pickup + " (in " + r.prepMinutes + " min)" }),
+    el("div", { className: "sub", textContent: r.name + "｜" + item.name + " " + item.en + " $" + item.price + "｜" + payText + "｜" + orderTime + " 下單 ordered" })
   );
   bar.style.display = "block";
   closeOverlay("order-overlay");
